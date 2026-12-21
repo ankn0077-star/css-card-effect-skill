@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Card Art</title>
+<style>
+  :root {
+    --mx: 50%;
+    --my: 50%;
+    --glare: 0.22;
+    --edge-glow: rgba(168, 145, 255, 0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #08090d;
+  }
+
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    font-family: system-ui, -apple-system, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    color: #fff;
+  }
+
+  .ambient {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .blob {
+    position: absolute;
+    width: 46vmax;
+    height: 46vmax;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.22;
+  }
+
+  .b1 {
+    left: -14vmax;
+    top: -10vmax;
+    background: radial-gradient(circle, #6b55b8 0%, transparent 65%);
+    animation: drift1 12s ease-in-out infinite alternate;
+  }
+
+  .b2 {
+    right: -16vmax;
+    bottom: -12vmax;
+    background: radial-gradient(circle, #245f86 0%, transparent 65%);
+    animation: drift2 14s ease-in-out infinite alternate;
+  }
+
+  .stage {
+    position: relative;
+    perspective: 1100px;
+    perspective-origin: 50% 42%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: min(76vw, calc((100dvh - 64px) * 1216 / 1868));
+    aspect-ratio: 1216 / 1868;
+  }
+
+  .card-shadow {
+    position: absolute;
+    inset: 3% 2% 0;
+    border-radius: 24px;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.62) 0%, transparent 70%);
+    filter: blur(18px);
+    transform: translateZ(-34px);
+  }
+
+  .card-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    animation: float 6s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background: #15121d;
+    transform-style: preserve-3d;
+    box-shadow:
+      0 30px 62px rgba(0, 0, 0, 0.62),
+      0 0 42px var(--edge-glow),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+    will-change: transform;
+  }
+
+  .picture {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+  }
+
+  .picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform-origin: center;
+    will-change: transform;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+
+  /* 全息箔层：只叠加光带，不重绘画面 */
+  .foil {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    opacity: 0.56;
+    background:
+      linear-gradient(115deg,
+        transparent 18%,
+        rgba(255, 255, 255, 0.10) 38%,
+        rgba(198, 178, 255, 0.16) 50%,
+        rgba(142, 207, 255, 0.12) 58%,
+        transparent 78%),
+      repeating-linear-gradient(115deg,
+        rgba(255, 255, 255, 0.035) 0 2px,
+        transparent 2px 13px);
+    background-size: 250% 250%, 190% 190%;
+    animation: foilShift 8s linear infinite;
+  }
+
+  /* 周期性扫光 */
+  .sweep {
+    position: absolute;
+    top: -22%;
+    bottom: -22%;
+    left: -55%;
+    width: 42%;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: linear-gradient(105deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.22) 38%,
+      rgba(214, 196, 255, 0.18) 50%,
+      rgba(150, 215, 255, 0.13) 62%,
+      transparent 100%);
+    transform: skewX(-12deg);
+    animation: sweep 5.4s ease-in-out infinite;
+  }
+
+  .glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    background: radial-gradient(
+      440px 540px at var(--mx) var(--my),
+      rgba(255, 255, 255, var(--glare)) 0%,
+      rgba(255, 255, 255, 0.08) 32%,
+      rgba(255, 255, 255, 0) 64%
+    );
+  }
+
+  .bevel {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.18),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.34),
+      inset 0 0 26px rgba(160, 140, 255, 0.08),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  @keyframes foilShift {
+    0% { background-position: 0% 0%, 0% 0%; }
+    100% { background-position: 240% 240%, 180% 180%; }
+  }
+
+  @keyframes sweep {
+    0% { transform: translateX(0) skewX(-12deg); opacity: 0; }
+    18% { opacity: 1; }
+    55% { transform: translateX(390%) skewX(-12deg); opacity: 1; }
+    72% { opacity: 0; }
+    100% { transform: translateX(390%) skewX(-12deg); opacity: 0; }
+  }
+
+  @keyframes drift1 {
+    from { transform: translate3d(0, 0, 0) scale(1); }
+    to { transform: translate3d(7vmax, 5vmax, 0) scale(1.12); }
+  }
+
+  @keyframes drift2 {
+    from { transform: translate3d(0, 0, 0) scale(1.08); }
+    to { transform: translate3d(-6vmax, -5vmax, 0) scale(1); }
+  }
+
+  @media (max-width: 600px) {
+    .stage {
+      width: min(88vw, calc((100dvh - 34px) * 1216 / 1868));
+    }
+
+    .card { border-radius: 16px; }
+  }
+</style>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <i class="blob b1"></i>
+    <i class="blob b2"></i>
+  </div>
+
+  <main class="stage" id="stage">
+    <div class="card-shadow" aria-hidden="true"></div>
+    <div class="card-wrap" id="wrap">
+      <article class="card" id="card">
+        <div class="picture">
+          <img id="art" src="assets/card-art.jpg" alt="card artwork" draggable="false">
+        </div>
+        <div class="foil" aria-hidden="true"></div>
+        <div class="sweep" aria-hidden="true"></div>
+        <div class="glare" id="glare" aria-hidden="true"></div>
+        <div class="bevel" aria-hidden="true"></div>
+      </article>
+    </div>
+  </main>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var card = document.getElementById('card');
+  var art = document.getElementById('art');
+  var MAX_TILT = 13;
+  var MAX_PARALLAX = 12;
+  var targetX = 0, targetY = 0;
+  var currentX = 0, currentY = 0;
+  var active = false;
+
+  function setPointer(clientX, clientY) {
+    var rect = stage.getBoundingClientRect();
+    var nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    var ny = ((clientY - rect.top) / rect.height) * 2 - 1;
+    targetX = Math.max(-1, Math.min(1, nx));
+    targetY = Math.max(-1, Math.min(1, ny));
+    active = true;
+  }
+
+  function resetPointer() {
+    targetX = 0;
+    targetY = 0;
+    active = false;
+  }
+
+  function frame(now) {
+    var idleX = active ? 0 : Math.sin(now / 1900) * 0.14;
+    var idleY = active ? 0 : Math.cos(now / 2300) * 0.10;
+
+    currentX += (targetX - currentX) * 0.12;
+    currentY += (targetY - currentY) * 0.12;
+
+    var px = currentX + idleX;
+    var py = currentY + idleY;
+    var lift = Math.min(1, Math.hypot(px, py) / 1.3);
+
+    card.style.transform =
+      'rotateX(' + (-py * MAX_TILT).toFixed(2) + 'deg) ' +
+      'rotateY(' + (px * MAX_TILT).toFixed(2) + 'deg) ' +
+      'translateZ(' + (lift * 18).toFixed(2) + 'px)';
+
+    art.style.transform =
+      'translate(' + (-px * MAX_PARALLAX).toFixed(2) + 'px, ' +
+      (-py * 9).toFixed(2) + 'px) ' +
+      'scale(' + (1.08 + lift * 0.025).toFixed(3) + ')';
+
+    card.style.setProperty('--mx', ((px + 1) / 2 * 100).toFixed(2) + '%');
+    card.style.setProperty('--my', ((py + 1) / 2 * 100).toFixed(2) + '%');
+    card.style.setProperty('--glare', (0.16 + lift * 0.08).toFixed(3));
+
+    requestAnimationFrame(frame);
+  }
+
+  stage.addEventListener('pointermove', function (e) {
+    setPointer(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointerleave', resetPointer);
+
+  stage.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 0) {
+      setPointer(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+  stage.addEventListener('touchend', resetPointer);
+  stage.addEventListener('touchcancel', resetPointer);
+
+  if (location.search.indexOf('demo') !== -1) {
+    targetX = 0.55;
+    targetY = -0.35;
+    active = true;
+  }
+
+  art.addEventListener('error', function () {
+    console.warn('card artwork failed to load: assets/card-art.jpg');
+  });
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
