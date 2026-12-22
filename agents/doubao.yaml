@@ -1,0 +1,7 @@
+interface:
+  display_name: "卡牌动效"
+  short_description: "静态卡面倾斜视差、箔光扫光与跟随反光"
+  default_prompt: "使用 $css-card-effect 帮我做静态卡牌网页动效"
+
+policy:
+  allow_implicit_invocation: true
